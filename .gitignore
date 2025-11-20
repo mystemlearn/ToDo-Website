@@ -1,0 +1,9 @@
+# Abaikan file database SQLite
+*.db
+
+# Abaikan file executable/biner hasil build
+*.exe
+*.test
+
+# Folder IDE (optional, jika pakai VSCode)
+.vscode/

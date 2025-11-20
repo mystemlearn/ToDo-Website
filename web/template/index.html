@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ .Judul }}</title>
+    <script src="https://unpkg.com/htmx.org@1.9.11"></script>
+    <style>
+      body {
+        font-family: "Segoe UI", sans-serif;
+        padding: 20px;
+        background-color: #f4f4f9;
+        color: #333;
+      }
+      .container {
+        background: white;
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #2c3e50;
+      }
+      h3 {
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+        margin-top: 30px;
+      }
+
+      /* Form */
+      input[type="text"] {
+        padding: 12px;
+        width: 70%;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+      }
+      button {
+        padding: 12px 20px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #2980b9;
+      }
+
+      /* List Styles */
+      ul {
+        padding: 0;
+        list-style: none;
+      }
+      .todo-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      .todo-item:last-child {
+        border-bottom: none;
+      }
+
+      /* Status */
+      .selesai {
+        text-decoration: line-through;
+        color: #95a5a6;
+      }
+      .belum {
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      /* Delete Button */
+      .btn-delete {
+        background: #e74c3c;
+        margin-left: 10px;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+      .btn-delete:hover {
+        background: #c0392b;
+      }
+
+      /* Footer */
+      .footer {
+        margin-top: 40px;
+        font-size: 0.9em;
+        color: #7f8c8d;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>{{ .Judul }}</h1>
+      <p>{{ .PesanSambutan }}</p>
+      <p><em>{{ .PesanIsi }}</em></p>
+
+      <h3>Daftar Tugas</h3>
+
+      <form
+        hx-post="/tambah-todo"
+        hx-target="#list-tugas"
+        hx-swap="beforeend"
+        hx-on::after-request="this.reset()"
+      >
+        <input
+          type="text"
+          name="judul_tugas"
+          placeholder="Apa rencana hari ini?"
+          required
+        />
+        <button type="submit">Tambah</button>
+      </form>
+
+      <ul id="list-tugas">
+        {{ range .ListTodos }}
+        <li class="todo-item">
+          <span
+            hx-put="/toggle-todo?id={{.ID}}"
+            hx-target="closest li"
+            hx-swap="outerHTML"
+            style="cursor: pointer; flex-grow: 1"
+          >
+            {{ if .Completed }}
+            <span class="selesai">✅ {{ .Title }}</span>
+            {{ else }}
+            <span class="belum">⬜ {{ .Title }}</span>
+            {{ end }}
+          </span>
+          <button
+            hx-delete="/hapus-todo?id={{.ID}}"
+            hx-target="closest li"
+            hx-swap="outerHTML"
+            class="btn-delete"
+          >
+            X
+          </button>
+        </li>
+        {{ else }}
+        <p style="text-align: center; color: #999">Belum ada tugas.</p>
+        {{ end }}
+      </ul>
+
+      <div class="footer">
+        <div id="waktu-display">Waktu Server: -</div>
+        <button
+          hx-get="/waktu-dinamis"
+          hx-target="#waktu-display"
+          hx-swap="innerHTML"
+          style="margin-top: 10px; background: #95a5a6"
+        >
+          Update Waktu
+        </button>
+        <br /><br />
+        Copyright &copy; {{ .TahunSekarang }} - Irvanza Huga
+      </div>
+    </div>
+  </body>
+</html>
